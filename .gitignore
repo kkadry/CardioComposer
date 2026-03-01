@@ -16,7 +16,6 @@
 *.csv
 *.tar
 *.tiff
-*.png
 *.svg
 *.pdf
 *.stl
