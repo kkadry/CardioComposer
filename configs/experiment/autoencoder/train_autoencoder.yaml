@@ -1,0 +1,23 @@
+# @package _global_
+
+training:
+  lr: 1e-4
+  kl_weight: 1e-6
+
+data:
+  batch_size: 1
+
+autoencoder_checkpoint:
+  load_path: #Fresh checkpoint
+
+wandb:
+  project: VAE_Training
+  group: 
+  mode: disabled
+
+lightning:
+  devices: [0]
+  precision: 16-mixed
+  max_epochs: 5
+  limit_train_batches:
+  limit_val_batches:

@@ -1,0 +1,17 @@
+defaults:
+  - /data: base_data
+  - /autoencoder: base_autoencoder
+  - /paths: base_paths
+  - anatomy: cardiac
+  - experiment: autoencoder/train_autoencoder
+  - _self_
+
+seed: 42
+
+hydra:
+  run:
+    dir: .
+  output_subdir: null
+  job_logging:
+    root:
+      handlers: [console]

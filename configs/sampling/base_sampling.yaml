@@ -1,0 +1,11 @@
+# @package _global_
+sampling:
+  k_steps: 50              # Number of Karras sigma schedule steps (higher = better quality, slower)
+  n_samples: 1            # Number of batches to generate
+  sigma_min: 0.01          # Min noise level (matched to diffusion training schedule)
+  sigma_max: 80            # Max noise level (matched to diffusion training schedule)
+  rho: 7                   # Karras schedule shape parameter (controls step density at low noise)
+  partial_t:               # Fraction of schedule to use for partial denoising (null = full generation)
+  noise_dim: [3, 32, 32, 32]  # Latent shape: [latent_ch, lat_h, lat_w, lat_d]
+  loader: val              # Which data split to seed from: train, val, seed, seed_val
+  decode_bsz: 1            # VAE decode batch size (reduce if OOM)

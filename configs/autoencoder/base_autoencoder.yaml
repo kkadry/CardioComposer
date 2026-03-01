@@ -1,0 +1,15 @@
+params:
+  _target_: cardiocomposer.models.autoencoder.AutoencoderKL
+  spatial_dims: 3
+  in_channels: ??
+  out_channels: ??
+  base_channels: 32
+  channel_mults: [1,2,4]
+  latent_channels: 3
+  num_res_blocks: 2
+  norm_num_groups: 16
+  attention_levels: [False,False,False]
+  use_flash_attention: True
+  norm_eps: 1e-6
+  with_encoder_nonlocal_attn: True
+  with_decoder_nonlocal_attn: True

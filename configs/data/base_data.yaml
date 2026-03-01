@@ -1,0 +1,14 @@
+_target_: cardiocomposer.data.datamodules.AnatomicDataModule
+data_dir: ${paths.data}
+image_dir:
+label_dir: ??
+batch_size: 1
+train_val_ratio: 0.8
+samples_per_volume: 1
+max_queue_length: 4
+patch_size: [128, 128, 128]
+num_workers: 0
+resol: [128, 128, 128]
+exclusion_list: []
+droplast: True
+preload: False

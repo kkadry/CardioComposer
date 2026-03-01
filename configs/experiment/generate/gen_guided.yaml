@@ -1,0 +1,15 @@
+# @package _global_
+# Posterior LossGuidance on chamber morphology.
+# Uses an unconditional diffusion model; gradients from chamber loss steer denoising.
+
+defaults:
+  - /experiment/generate/gen_unconditional
+
+guidance:
+  _target_: cardiocomposer.guidance.guidance.LossGuidance
+  weight: 1
+  loss_fns:
+    chamber: ${loss.chamber_loss}
+  softmax_temp: 1.0
+  hardmax_temp: 1.0
+  aggregate_loss: "sum"

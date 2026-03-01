@@ -1,0 +1,49 @@
+[workspace]
+authors = ["kkadry <kkadry@mit.edu>"]
+channels = ["conda-forge"]
+name = "cardiocomposer"
+platforms = ["linux-64"]
+version = "0.1.0"
+
+
+[system-requirements]
+cuda = "12.1"
+
+[tasks]
+setup-data = "cd data && unzip -n cardiac_dataset.zip"
+
+setup-checkpoints = """python -c "
+from huggingface_hub import snapshot_download
+snapshot_download('kkadry/CardioComposer', local_dir='checkpoints/pretrained', repo_type='model')
+print('Checkpoints downloaded.')
+" """
+
+[dependencies]
+python = "==3.10"
+ruff = ">=0.15.4,<0.16"
+
+[pypi-dependencies]
+torch = {version = "==2.5.0", index = "https://download.pytorch.org/whl/cu121"}
+hydra-core = ">=1.3.2,<2"
+jaxtyping = ">=0.3.2,<0.4"
+einops = ">=0.8.1,<0.9"
+ipykernel = ">=6.30.1,<7"
+numpy = "<2"
+torchio = ">=0.20.21,<0.21"
+monai = ">=1.5.0,<2"
+tensordict = ">=0.8.3,<0.9"
+lightning = ">=2.5.4,<3"
+wandb = ">=0.25.0,<1"
+pyvista = { extras = ["all"] }
+trame-vtk = "<=2.10.2"
+pandas = ">=2.3.3, <3"
+xarray = ">=2025.6.1, <2026"
+scipy = ">=1.15.3, <2"
+pillow = ">=12.1.1, <13"
+regex = ">=2026.2.28, <2027"
+huggingface-hub = ">=1.5.0, <2"
+
+[pypi-options.dependency-overrides]
+jupyter-client = ">8"
+
+

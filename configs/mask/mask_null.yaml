@@ -1,0 +1,4 @@
+# @package _global_
+mask:
+  _target_: cardiocomposer.anatomy.embedders.mask_embedders.NullMask
+  mask_shape: ${emb_vox_shape}

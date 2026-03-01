@@ -1,0 +1,25 @@
+# @package _global_
+# Unconditional diffusion (no guidance).
+
+defaults:
+  - /experiment/generate/base_generate
+
+guidance:
+  _target_: cardiocomposer.guidance.guidance.IdentityGuidance
+
+diffusion:
+  hparams:
+    params:
+      conditioning_key:
+      unet_config:
+        params:
+          in_channels: 3
+          out_channels: 3
+
+conditioner:
+  embedders:
+    chamber: ${emb_models.chamber}
+  conditioning_transforms: null
+
+diffusion_checkpoint:
+  load_name: pretrained/diffusion_uncond.pth

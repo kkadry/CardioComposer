@@ -1,0 +1,21 @@
+defaults:
+  - /data: base_data
+  - /autoencoder: base_autoencoder
+  - /diffusion: base_diffusion
+  - /paths: base_paths
+  - /sampling: base_sampling
+  - /mask: mask_null
+  - anatomy: cardiac
+  - experiment: generate/gen_unconditional
+  - _self_
+
+hydra:
+  run:
+    dir: .
+  output_subdir: null
+  job_logging:
+    handlers:
+      file:
+        filename: /dev/null
+    root:
+      handlers: [console]

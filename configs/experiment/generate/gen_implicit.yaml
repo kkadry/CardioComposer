@@ -1,0 +1,29 @@
+# @package _global_
+
+defaults:
+  - generate/base_generate
+
+guidance:
+  _target_: cardiocomposer.guidance.guidance.ClassifierFreeGuidance
+  weight: 4
+  softmax_temp: 1.0
+  hardmax_temp: 1.0
+
+conditioner:
+  embedders:
+    chamber: ${emb_models.chamber}
+  conditioning_transforms:
+    chamber_implicit: ${cond_transforms.chamber_implicit}
+
+diffusion:
+  hparams:
+    params:
+      conditioning_key: concat
+      unet_config:
+        params:
+          # in_channels = 3 (latent) + 1 (Mahalanobis distance mask)
+          in_channels: 4
+          out_channels: 3
+
+diffusion_checkpoint:
+  load_name: pretrained/diffusion_implicit.pth #diffusion_implicit_ckpt.pth

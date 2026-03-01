@@ -1,0 +1,18 @@
+defaults:
+  - /data: base_data
+  - /autoencoder: base_autoencoder
+  - /diffusion: base_diffusion
+  - /paths: base_paths
+  - anatomy: cardiac
+  - experiment: diffusion/train_diffusion_unconditional
+  - _self_
+
+seed: 42
+
+hydra:
+  run:
+    dir: .
+  output_subdir: null
+  job_logging:
+    root:
+      handlers: [console]

@@ -1,0 +1,23 @@
+# @package _global_
+seed: 42
+
+data:
+  batch_size: 1
+
+logger:
+  _target_: cardiocomposer.anatomy.anatomic_encoder.AnatomicEncoder
+  tissue_keys: ${tissue_keys}
+  embedders:
+    chamber: ${emb_models.chamber_logger}
+  conditioning_transforms: null
+
+output:
+  save_dir: ${paths.outputs}/results/
+  save_name: ${anatomy_name}_results.pth
+  save_path: ${.save_dir}/${.save_name}
+  save_volumes: true
+
+lightning:
+  devices: [0]
+  precision: 16-mixed
+  enable_progress_bar: False

@@ -1,0 +1,19 @@
+# @package _global_
+paths:
+  data: ./data/
+  checkpoints: ./checkpoints
+  outputs: ./
+
+autoencoder_checkpoint:
+  folder: ${paths.checkpoints}
+  save_name: trained_autoencoder_checkpoint.pth
+  save_path: ${.folder}/${.save_name}
+  load_name: ??
+  load_path: ${.folder}/${.load_name}
+
+diffusion_checkpoint:
+  folder: ${paths.checkpoints}
+  save_name: trained_diffusion_checkpoint.pth
+  save_path: ${.folder}/${.save_name}
+  load_name: ??
+  load_path: ${.folder}/${.load_name}

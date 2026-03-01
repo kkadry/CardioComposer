@@ -1,0 +1,85 @@
+# @package _global_
+anatomy_name: Cardiocompose
+tissue_keys: [background, Aorta, PA, PV, IVC, SVC, LA, RA, LV, RV, Myo]
+emb_vox_shape: [32, 32, 32]  # Must match VAE latent spatial resolution (128/4)
+
+# ── Data ──
+data:
+  label_dir: .
+
+autoencoder:
+  params:
+    in_channels: 11
+    out_channels: 11
+
+autoencoder_checkpoint:
+  load_name: pretrained/autoencoder.pth 
+  save_name: trained_autoencoder_checkpoint.pth
+
+# ── Embedders (full definitions) ──
+emb_models:
+  chamber:
+    _target_: cardiocomposer.anatomy.embedders.anatomic_embedder.AnatomicEmbedder
+    parser:
+      _target_: cardiocomposer.anatomy.parser.GlobalParser
+      union_combos: [[10]]
+    measurements:
+      geo:
+        _target_: cardiocomposer.anatomy.measurement.geo_measurements.GeometricMomentMeasurement
+    structure_name: chamber
+
+  chamber_logger:
+    _target_: cardiocomposer.anatomy.embedders.anatomic_embedder.AnatomicEmbedder
+    parser:
+      _target_: cardiocomposer.anatomy.parser.GlobalParser
+      union_combos: [[1],[2],[3],[4],[5],[6],[7],[8],[9],[10]]
+    measurements:
+      geo:
+        _target_: cardiocomposer.anatomy.measurement.geo_measurements.GeometricMomentMeasurement
+    structure_name: chamber
+
+
+# ── Conditioning Transforms  ──
+cond_transforms:
+  chamber_explicit:
+    _target_: cardiocomposer.anatomy.conditioning_transforms.Ellipse2ExplicitVoxel
+    emb_vox_shape: ${emb_vox_shape}
+    norm_covariance: true
+    metrics:
+      mass: [0.00319, 0.013]
+      center: [0, 1]
+      covariance: [-0.0001, 0.01]
+
+  chamber_implicit:
+    _target_: cardiocomposer.anatomy.conditioning_transforms.Ellipse2ImplicitVoxel
+    emb_vox_shape: ${emb_vox_shape}
+    dropout_prob: 0.1
+    dropout_keys: [mass, center, covariance]
+    metrics:
+      mass: [0.00319, 0.013]
+      center: [0, 1]
+      covariance: [-0.0001, 0.01]
+
+# ── Conditioner ──
+# Defaults to no transforms and no embedders. Experiment configs override these:
+# e.g. gen_explicit adds chamber embedder + Ellipse2ExplicitVoxel transform.
+# For unconditional training, these defaults mean the conditioner does nothing.
+conditioner:
+  _target_: cardiocomposer.anatomy.anatomic_encoder.AnatomicEncoder
+  tissue_keys: ${tissue_keys}
+  embedders: {}
+  conditioning_transforms: null
+
+# ── Loss definitions ──
+loss:
+  chamber_loss:
+    _target_: cardiocomposer.guidance.loss.AnatomicLoss
+    embedder: ${emb_models.chamber}
+    measurement_weights:
+      geo:
+        mass: 1e7
+        centroid: 1e5
+        covariance: 1e4
+    adaptive_mass_threshold: 0.0001
+    aggregate_loss: 'mean'
+

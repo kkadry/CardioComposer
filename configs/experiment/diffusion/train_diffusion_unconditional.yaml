@@ -1,0 +1,20 @@
+# @package _global_
+# Train an unconditional diffusion model on cardiac latents.
+
+defaults:
+  - diffusion/base
+
+guidance:
+  _target_: cardiocomposer.guidance.guidance.IdentityGuidance
+
+diffusion:
+  hparams:
+    params:
+      conditioning_key:
+      unet_config:
+        params:
+          in_channels: 3
+          out_channels: 3
+
+diffusion_checkpoint:
+  load_path: #Fresh checkpoint
