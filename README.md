@@ -140,9 +140,8 @@ python run_generate.py experiment=generate/gen_guided \
 
 See `notebooks/` for interactive walkthroughs:
 
-- `anatomic_embedder.ipynb` — anatomical measurement extraction
-- `anatomic_encoder.ipynb` — conditioning pipeline
-- `anatomic_pipeline.ipynb` — full sampling pipeline
+- `embedder_tutorial.ipynb` — anatomical measurement extraction
+- `encoder_tutorial.ipynb` — conditioning pipeline
 
 ## Citation
 
