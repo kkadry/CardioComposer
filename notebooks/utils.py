@@ -1,6 +1,8 @@
 """Shared utilities for CardioComposer tutorial notebooks."""
 
-import sys
+import contextlib
+import copy
+import io
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -9,20 +11,25 @@ import torchio as tio
 from PIL import Image, ImageDraw
 from tensordict import TensorDict
 
-
 __all__ = [
     "PROJECT_ROOT",
     "SEED_PATH",
     "LABEL_COLORS",
     "WINDOW_SIZE",
     "DEFAULT_CAMERA",
+    "TISSUE_KEYS",
+    "DEFAULT_SCENE_CFG",
     "print_td_tree",
     "display_measurements",
+    "display_measurements_comparison",
     "display_encoder",
     "display_conditioning",
     "display_cond_losses",
+    "display_loss_table",
     "load_seed_voxel",
     "setup_pyvista",
+    "display_labelmap",
+    "suppress_stdout",
     "side_by_side",
     "load_hydra_config",
 ]
@@ -53,6 +60,35 @@ DEFAULT_CAMERA: Dict = {
     "up": [0, 0, 1],
     "zoom": 1.0,
     "scale": [1, 1, 1],
+}
+
+# Tissue label names indexed by voxel label value (0=bg, 1=Aorta, ..., 10=Myo)
+TISSUE_KEYS: List[str] = [
+    "background", "Aorta", "PA", "PV", "IVC", "SVC",
+    "LA", "RA", "LV", "RV", "Myo",
+]
+
+# Default scene config for SceneRenderer — do not modify in place, use copy.deepcopy()
+DEFAULT_SCENE_CFG: Dict = {
+    "off_screen": True,
+    "camera": DEFAULT_CAMERA,
+    "entities": {
+        "labelmap": {
+            "type": "labelmap",
+            "run": 0, "n": 0, "opacity": 1,
+            "custom_color_flag": True,
+            "label_colors": LABEL_COLORS,
+            "boundary_style": "all",
+        },
+        "ellipsoids": {
+            "type": "ellipsoids",
+            "run": 0, "n": 0,
+            "source": "measurements",
+            "structure": "chamber",
+            "color": "#e6194b",
+            "opacity": 0.9,
+        },
+    },
 }
 
 
@@ -149,6 +185,78 @@ def display_measurements(td: TensorDict) -> None:
                 print(f"  {' ' * len(tissue)}              {row}")
 
 
+def display_loss_table(loss_dict, title=None):
+    """Print a loss dict as an aligned table with components first, then total.
+
+    Expects dict with key "loss" (total) and component keys like "geo.mass".
+    """
+    if title:
+        print(title)
+    component_keys = [k for k in loss_dict if k != "loss"]
+    col_w = max((len(k) for k in loss_dict), default=8)
+    for k in component_keys:
+        print(f"  {k:<{col_w}}  {loss_dict[k].item():.6f}")
+    if "loss" in loss_dict:
+        print(f"  {'─' * col_w}  {'─' * 10}")
+        print(f"  {'total':<{col_w}}  {loss_dict['loss'].item():.6f}")
+
+
+def display_measurements_comparison(named_tds, structure=None):
+    """Print a compact columnar comparison of measurement TensorDicts.
+
+    Column order follows dict insertion order: {"Seed": td1, "Uncond": td2, ...}.
+    Shows mass, center, and covariance eigenvalues (= ellipsoid axis lengths).
+    """
+    names = list(named_tds.keys())
+    tds = list(named_tds.values())
+    # auto-detect structure
+    if structure is None:
+        structure = next(
+            k for k in tds[0].keys() if isinstance(tds[0][k], TensorDict)
+        )
+    struct_tds = [td[structure] for td in tds]
+    tissues = list(struct_tds[0]["mass"].keys())
+
+    col_w = max(12, max(len(n) for n in names))
+    header = f"  {'tissue':<10}  {'metric':<10}" + "".join(
+        f"  {n:>{col_w}}" for n in names
+    )
+    sep = f"  {'─' * 10}  {'─' * 10}" + "".join(f"  {'─' * col_w}" for _ in names)
+    print(header)
+    print(sep)
+
+    for tissue in tissues:
+        # mass
+        vals = [std["mass"][tissue].item() for std in struct_tds]
+        print(
+            f"  {tissue:<10}  {'mass':<10}"
+            + "".join(f"  {v:>{col_w}.6f}" for v in vals)
+        )
+        # center
+        for i, dim in enumerate(["cx", "cy", "cz"]):
+            vals = [
+                std["center"][tissue].squeeze().flatten()[:3][i].item()
+                for std in struct_tds
+            ]
+            print(
+                f"  {'':<10}  {dim:<10}"
+                + "".join(f"  {v:>{col_w}.4f}" for v in vals)
+            )
+        # covariance eigenvalues (ellipsoid axis lengths)
+        for i, eig in enumerate(["eig1", "eig2", "eig3"]):
+            vals = []
+            for std in struct_tds:
+                cov = std["covariance"][tissue].squeeze()
+                if cov.dim() > 2:
+                    cov = cov.squeeze(0)  # handle [1, 3, 3] -> [3, 3]
+                vals.append(torch.linalg.eigvalsh(cov)[i].item())
+            print(
+                f"  {'':<10}  {eig:<10}"
+                + "".join(f"  {v:>{col_w}.6f}" for v in vals)
+            )
+        print()
+
+
 # ── Data Loading ────────────────────────────────────────────────────────────
 
 def load_seed_voxel(
@@ -178,6 +286,39 @@ def setup_pyvista() -> None:
     import pyvista as pv
     pv.OFF_SCREEN = True
     pv.global_theme.background = "white"
+
+
+def display_labelmap(vols, cfg=None, metrics=None, window_size=None):
+    """Render a labelmap (with optional ellipsoid overlays) and return a PIL Image.
+
+    Uses a labelmap-only subset of DEFAULT_SCENE_CFG when cfg is None.
+    When cfg is provided, it is used as-is (caller controls entity selection).
+    Lazily imports scene_plotter to avoid forcing PyVista at module load.
+    """
+    import cardiocomposer.utils.scene_plotter as sp
+
+    if cfg is None:
+        cfg = copy.deepcopy(DEFAULT_SCENE_CFG)
+        cfg["entities"] = {"labelmap": cfg["entities"]["labelmap"]}
+    if metrics is None:
+        metrics = {}
+    renderer = sp.SceneRenderer()
+    p = sp.init_plotter(cfg)
+    p.window_size = window_size or WINDOW_SIZE
+    sp.plot_scene(p, cfg, metrics, renderer, vols=vols)
+    img = Image.fromarray(p.screenshot(return_img=True))
+    p.close()
+    return img
+
+
+# ── Output Suppression ────────────────────────────────────────────────────
+
+
+@contextlib.contextmanager
+def suppress_stdout():
+    """Suppress stdout prints (e.g., during model loading)."""
+    with contextlib.redirect_stdout(io.StringIO()):
+        yield
 
 
 # ── Image Composition ──────────────────────────────────────────────────────

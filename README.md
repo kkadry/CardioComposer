@@ -105,9 +105,6 @@ python run_diffusion.py experiment=diffusion/train_diffusion_implicit
 
 ```bash
 python run_generate.py experiment=generate/gen_unconditional
-python run_generate.py experiment=generate/gen_explicit
-python run_generate.py experiment=generate/gen_implicit
-python run_generate.py experiment=generate/gen_guided
 ```
 
 ### Conditional sampling
@@ -140,8 +137,9 @@ python run_generate.py experiment=generate/gen_guided \
 
 See `notebooks/` for interactive walkthroughs:
 
-- `embedder_tutorial.ipynb` — anatomical measurement extraction
-- `encoder_tutorial.ipynb` — conditioning pipeline
+- `embedder_tutorial.ipynb` — anatomical embedder module walkthrough
+- `encoder_tutorial.ipynb` — anatomical encoder module walkthrough
+- `visualize_results.ipynb` — loading and visualizing generation results
 
 ## Citation
 
