@@ -16,8 +16,14 @@
 ## Highlights
 
 1. Differentiable and GPU-accelerated measurement of voxel-wise geometric moments (mass, centroid, covariance).
-2. Explicit and implicit ellipsoid transforms for conditioning diffusion models.
+2. Explicit and implicit ellipsoid transforms for conditioning voxel-based diffusion models.
 3. Compositional and independent energy-based guidance for imposing geometric constraints on anatomical diffusion models.
+
+
+<p align="center">
+  <img src="assets/method.png" width="100%">
+</p>
+
 
 ## Setup
 
@@ -38,8 +44,6 @@ pixi run setup-checkpoints
 All commands below should be run inside `pixi shell` or prefixed with `pixi run`.
 
 ## Pretrained Checkpoints
-
-> **Note:** Run `pixi run setup-checkpoints` to download all checkpoints (see [Setup](#setup)).
 
 We provide four pretrained checkpoints. The **unconditional** model generates without anatomical conditioning. The **explicit** and **implicit** models are two alternative conditioning baselines: explicit conditioning broadcasts ellipsoid parameters directly onto the voxel grid, while implicit conditioning renders soft Mahalanobis distance masks as input channels.
 
@@ -68,9 +72,9 @@ embedder = AnatomicEmbedder(
 )
 embedder.set_tissue_names(TISSUE_KEYS)
 
-voxel = torch.randn(1, 11, 128, 128, 128)        # (B, C, H, W, D)
+voxel = torch.randn(1, 11, 128, 128, 128)           # (B, C, H, W, D)
 
-out = embedder(voxel)                              # AnatomicMeasurements
+out = embedder(voxel)                               # AnatomicMeasurements
 
 out["chamber"]["mass"]["LV"]                        # (1, 1)       – volume fraction
 out["chamber"]["center"]["LV"]                      # (1, 1, 3)    – centroid
@@ -80,7 +84,7 @@ out["chamber"]["covariance"]["LV"]                  # (1, 1, 3, 3) – covarianc
 voxel.requires_grad_(True)
 out = embedder(voxel)
 out["chamber"]["mass"]["LV"].sum().backward()
-voxel.grad.shape                                   # (1, 11, 128, 128, 128)
+voxel.grad.shape                                    # (1, 11, 128, 128, 128)
 ```
 
 
@@ -133,6 +137,7 @@ python run_generate.py experiment=generate/gen_guided \
   loss.chamber_loss.measurement_weights.geo.mass=0 \
   loss.chamber_loss.measurement_weights.geo.covariance=0
 ```
+
 ## Notebooks
 
 See `notebooks/` for interactive walkthroughs:
@@ -144,14 +149,10 @@ See `notebooks/` for interactive walkthroughs:
 ## Citation
 
 ```bibtex
-@inproceedings{kadry2026cardiocomposer,
-  title     = {CardioComposer: Leveraging Differentiable Geometry for
-               Compositional Control of Anatomical Diffusion Models},
-  author    = {Karim Kadry and Shoaib A. Goraya and Ajay Manicka and
-               Abdalla Abdelwahed and Naravich Chutisilp and
-               Farhad R. Nezami and Elazer R Edelman},
-  booktitle = {The Fourteenth International Conference on Learning Representations},
-  year      = {2026},
-  url       = {https://openreview.net/forum?id=JyboUMeEUi}
+@article{kadry2025cardiocomposer,
+  title={CardioComposer: Leveraging Differentiable Geometry for Compositional Control of Anatomical Diffusion Models},
+  author={Kadry, Karim and Goraya, Shoaib and Manicka, Ajay and Abdelwahed, Abdalla and Chutisilp, Naravich and Nezami, Farhad and Edelman, Elazer},
+  journal={arXiv preprint arXiv:2509.08015},
+  year={2025}
 }
 ```

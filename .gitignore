@@ -78,5 +78,3 @@ config
 # -----------------------------------------------------------------------------
 !*.gitkeep
 *debug*
-*pipeline_tutorial*
-*visualize_results*
