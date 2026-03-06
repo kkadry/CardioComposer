@@ -1,14 +1,15 @@
 """Diffusion sampling: Karras sigma schedules and Euler-ancestral sampler."""
 
-from typing import Callable, Optional
-from functools import partial
-import math
-import torch
-from torch import Tensor
-from cardiocomposer.utils.encoder_utils import append_dims
-from tqdm import trange
-from jaxtyping import Float
 import threading
+from functools import partial
+from typing import Callable, Optional
+
+import torch
+from jaxtyping import Float
+from torch import Tensor
+from tqdm import trange
+
+from cardiocomposer.utils.encoder_utils import append_dims
 
 stratified_settings = threading.local()
 
@@ -44,7 +45,7 @@ def rand_log_normal(shape, loc=0.0, scale=1.0, device="cpu", dtype=torch.float32
 def make_sample_density(config):
     """Build a noise-level sampler from the sigma_sample_density config."""
     sd_config = config["sigma_sample_density"]
-    sigma_data = config["sigma_data"]
+    config["sigma_data"]
     if sd_config["type"] == "lognormal":
         loc = sd_config["mean"] if "mean" in sd_config else sd_config["loc"]
         scale = sd_config["std"] if "std" in sd_config else sd_config["scale"]

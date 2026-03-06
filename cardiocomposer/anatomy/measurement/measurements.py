@@ -14,8 +14,8 @@ from abc import ABC, abstractmethod
 
 import torch.nn as nn
 from jaxtyping import Float
-from torch import Tensor
 from tensordict.tensordict import TensorDict
+from torch import Tensor
 
 
 class MeasurementModule(nn.Module, ABC):

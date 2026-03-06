@@ -13,7 +13,7 @@ from cardiocomposer.utils.encoder_utils import append_dims
 def add_detect_backward(name, tensor):
     def bwh(x):
         print("Computing backward of ", name, " \n")
-        if x.grad == None:
+        if x.grad is None:
             print("Gradient is none")
         else:
             print("Gradient of of ", x.grad.max(), " \n")
@@ -32,10 +32,12 @@ def default(val, d):
 
 
 def noise_like(shape, device, repeat=False):
-    repeat_noise = lambda: torch.randn((1, *shape[1:]), device=device).repeat(
-        shape[0], *((1,) * (len(shape) - 1))
-    )
-    noise = lambda: torch.randn(shape, device=device)
+    def repeat_noise():
+        return torch.randn((1, *shape[1:]), device=device).repeat(
+            shape[0], *((1,) * (len(shape) - 1))
+        )
+    def noise():
+        return torch.randn(shape, device=device)
     return repeat_noise() if repeat else noise()
 
 

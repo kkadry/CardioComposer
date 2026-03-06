@@ -10,16 +10,15 @@ This is collision-proof since measurement dict names are unique per embedder.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Dict, Tuple, Optional
+from typing import Dict, Optional, Tuple
 
-import torch
 import torch.nn as nn
-from torch import Tensor
 from jaxtyping import Float
 from tensordict import TensorDict
+from torch import Tensor
 
-from cardiocomposer.anatomy.embedders.anatomic_embedder import AnatomicEmbedder
 from cardiocomposer.anatomy.control_domain import ControlDomain
+from cardiocomposer.anatomy.embedders.anatomic_embedder import AnatomicEmbedder
 
 
 class AnatomicLoss(nn.Module):

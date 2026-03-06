@@ -15,12 +15,11 @@ from __future__ import annotations
 from typing import Tuple
 
 import torch
-from torch import Tensor
 from jaxtyping import Float
 from tensordict.tensordict import TensorDict
+from torch import Tensor
 
 from cardiocomposer.anatomy.measurement.measurements import MeasurementModule
-
 
 # ============================================================================
 # Standalone local-to-global transforms

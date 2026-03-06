@@ -7,9 +7,7 @@ from dataclasses import dataclass
 from typing import List, Optional
 
 import torch
-from omegaconf import DictConfig, ListConfig
-from omegaconf.errors import InterpolationResolutionError
-
+from omegaconf import DictConfig
 
 # ---------------------------------------------------------------------------
 # Checkpoint Dataclasses
