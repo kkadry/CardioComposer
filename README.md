@@ -146,6 +146,24 @@ See `notebooks/` for interactive walkthroughs:
 - `encoder_tutorial.ipynb` — anatomical encoder module walkthrough
 - `visualize_results.ipynb` — loading and visualizing generation results
 
+## Repository Structure
+
+```
+cardiocomposer/
+├── anatomy/              # Anatomical embedders, measurements, parsers, conditioning transforms
+├── guidance/             # Energy-based guidance and anatomic loss
+├── models/               # VAE and diffusion model
+├── modules/              # U-Net backbone and attention
+├── data/                 # Data loading
+└── utils/                # Sampling, evaluation, visualization
+
+configs/                  # Hydra experiment configs
+notebooks/                # Interactive tutorials
+run_vae.py                # Train autoencoder
+run_diffusion.py          # Train diffusion model
+run_generate.py           # Generate samples
+```
+
 ## Citation
 
 ```bibtex
