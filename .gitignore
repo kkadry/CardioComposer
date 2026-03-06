@@ -37,7 +37,6 @@ dist/
 # Environment & Tools
 # -----------------------------------------------------------------------------
 .pixi/*
-pixi.lock
 .log
 !.pixi/config.toml
 .pytest_cache/
