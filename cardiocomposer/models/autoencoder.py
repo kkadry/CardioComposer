@@ -306,7 +306,6 @@ class AttentionBlock(nn.Module):
         query = self.reshape_heads_to_batch_dim(query)
         key = self.reshape_heads_to_batch_dim(key)
         value = self.reshape_heads_to_batch_dim(value)
-        # import pdb;pdb.set_trace()
         if self.use_flash_attention:
             # from torch.backends.cuda import sdp_kernel
             # backend={'enable_math': True,'enable_flash': False, 'enable_mem_efficient': True}
