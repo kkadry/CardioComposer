@@ -3,6 +3,7 @@
 <div align="center">
 
   [![arXiv](https://img.shields.io/badge/arXiv-2509.08015-b31b1b.svg)](https://arxiv.org/abs/2509.08015)
+  [![OpenReview](https://img.shields.io/badge/OpenReview-ICLR%202026-8c1b13.svg)](https://openreview.net/forum?id=JyboUMeEUi)
   [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
   [![HuggingFace](https://img.shields.io/badge/%F0%9F%A4%97-Models-blue)](https://huggingface.co/kkadry/CardioComposer)
   [![Pixi Badge](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/prefix-dev/pixi/main/assets/badge/v0.json&style=flat-square)](https://pixi.sh)
